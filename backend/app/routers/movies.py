@@ -1,0 +1,12 @@
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
+
+from app.deps import get_db
+from app.services import movie_service
+from app.schemas.movie import MoviePage
+
+router = APIRouter(prefix="/movies", tags=["movies"])
+
+@router.get("", response_model=MoviePage)
+def get_all(page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100), db: Session = Depends(get_db),):
+    return movie_service.get_page(db, page, page_size)

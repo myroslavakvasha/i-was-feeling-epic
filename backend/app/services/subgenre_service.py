@@ -1,5 +1,6 @@
 from app.repositories import subgenre_repository
 from app.schemas.subgenre import SubgenreResponse
+
 from sqlalchemy.orm import Session
 
 def get_all(db: Session) -> list[SubgenreResponse]:
