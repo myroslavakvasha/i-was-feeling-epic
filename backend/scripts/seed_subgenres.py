@@ -1,7 +1,7 @@
 from sqlalchemy import select
 
 from app.core.database import SessionLocal
-from app.core.subgenres import SUBGENRES, SUBGENRE_SLUGS
+from app.core.subgenres import SUBGENRE_SLUGS, SUBGENRES
 from app.models.subgenre import Subgenre
 
 

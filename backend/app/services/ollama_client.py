@@ -2,12 +2,10 @@ import httpx
 
 from app.core.config import settings
 
+
 class OllamaClient:
     def __init__(self) -> None:
-        self._client = httpx.Client(
-            base_url=settings.ollama_url,
-            timeout=120
-        )
+        self._client = httpx.Client(base_url=settings.ollama_url, timeout=120)
 
     def chat(self, system: str, user: str) -> str:
         response = self._client.post(

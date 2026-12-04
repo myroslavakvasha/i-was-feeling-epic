@@ -1,18 +1,23 @@
 # pulling data from tmdb, run by scripts/run_sync.py
 
-from datetime import date, timezone, datetime
+from datetime import UTC, date, datetime
+
+import httpx
+
+from app.core.config import settings
 from app.models.movie import Movie
 from app.repositories import movie_repository
-from app.core.config import settings
-import httpx
+
 
 def _none_if_empty(value):
     return None if value in ("", 0, None, [], {}) else value
+
 
 def _parse_date(value: str | None) -> date | None:
     if not value:
         return None
     return date.fromisoformat(value)
+
 
 def to_movie_fields(details: dict) -> dict:
     keywords = details.get("keywords", {}).get("keywords", [])
@@ -35,10 +40,15 @@ def to_movie_fields(details: dict) -> dict:
         "popularity": details.get("popularity") or 0,
         # non-nullable JSON lists: empty means [], not None
         "tmdb_genres": [g["id"] for g in details.get("genres", [])],
-        "production_countries": [c["iso_3166_1"] for c in details.get("production_countries", [])],
-        "spoken_languages": [l["iso_639_1"] for l in details.get("spoken_languages", [])],
+        "production_countries": [
+            c["iso_3166_1"] for c in details.get("production_countries", [])
+        ],
+        "spoken_languages": [
+            l["iso_639_1"] for l in details.get("spoken_languages", [])
+        ],
         "keywords": [k["name"].lower() for k in keywords],
     }
+
 
 def run(db, client, genres, min_votes, date_from=None, date_to=None, max_pages=None):
     filters = {"vote_count.gte": min_votes, "with_runtime.gte": settings.min_runtime}
@@ -69,7 +79,7 @@ def run(db, client, genres, min_votes, date_from=None, date_to=None, max_pages=N
                 if e.response.status_code == 404:
                     print(f"skipping {tmdb_id}: not found")
                     continue
-                raise   # any other error is a real problem
+                raise  # any other error is a real problem
 
             fields = to_movie_fields(details)
 
@@ -81,8 +91,8 @@ def run(db, client, genres, min_votes, date_from=None, date_to=None, max_pages=N
                 for k, v in fields.items():
                     setattr(movie, k, v)
 
-            movie.synced_at = datetime.now(timezone.utc)
+            movie.synced_at = datetime.now(UTC)
 
         db.commit()
         print(f"page {page}/{total_pages} done")
-        page +=1
+        page += 1

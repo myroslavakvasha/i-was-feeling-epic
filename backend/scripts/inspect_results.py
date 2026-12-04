@@ -2,7 +2,11 @@
 from sqlalchemy import func, select
 
 from app.core.database import SessionLocal
-from app.models import Movie, MovieSubgenre, Subgenre  # adjust if your models aren't exported from app/models/__init__.py
+from app.models import (  # adjust if your models aren't exported from app/models/__init__.py
+    Movie,
+    MovieSubgenre,
+    Subgenre,
+)
 
 
 def print_sample(title: str, movies: list[Movie]) -> None:
@@ -18,9 +22,13 @@ def main() -> None:
     with SessionLocal() as db:
         total = db.scalar(select(func.count()).select_from(Movie))
         classified = db.scalar(
-            select(func.count()).select_from(Movie).where(Movie.classified_at.is_not(None))
+            select(func.count())
+            .select_from(Movie)
+            .where(Movie.classified_at.is_not(None))
         )
-        with_links = db.scalar(select(func.count(func.distinct(MovieSubgenre.movie_id))))
+        with_links = db.scalar(
+            select(func.count(func.distinct(MovieSubgenre.movie_id)))
+        )
         total_links = db.scalar(select(func.count()).select_from(MovieSubgenre))
 
         print(f"Total movies:            {total}")
@@ -40,7 +48,10 @@ def main() -> None:
             print(f"{count:6}  {slug}")
 
         labeled = db.scalars(
-            select(Movie).where(Movie.subgenre_links.any()).order_by(func.random()).limit(20)
+            select(Movie)
+            .where(Movie.subgenre_links.any())
+            .order_by(func.random())
+            .limit(20)
         ).all()
         print_sample("20 random LABELED movies", labeled)
 

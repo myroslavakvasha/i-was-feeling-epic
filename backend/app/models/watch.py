@@ -1,12 +1,15 @@
-from datetime import datetime, timezone
-from sqlalchemy import ForeignKey, Index
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.core.database import Base
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from sqlalchemy import ForeignKey, Index
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+
 if TYPE_CHECKING:
-    from app.models.user import User
     from app.models.movie import Movie
+    from app.models.user import User
+
 
 class Watch(Base):
     __tablename__ = "watch"
@@ -15,7 +18,7 @@ class Watch(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"))
     movie_id: Mapped[int] = mapped_column(ForeignKey("movie.id"))
-    watched_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc))
+    watched_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
 
     user: Mapped["User"] = relationship(back_populates="watches")
     movie: Mapped["Movie"] = relationship()

@@ -1,17 +1,25 @@
-from sqlalchemy import String, ForeignKey, UniqueConstraint, Table, Column
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.core.database import Base
 from typing import TYPE_CHECKING
+
+from sqlalchemy import Column, ForeignKey, String, Table, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.user import User
     from app.models.user_movie import UserMovie
 
 user_movie_tag = Table(
-    "user_movie_tag", Base.metadata,
-    Column("user_movie_id", ForeignKey("user_movie.id", ondelete="CASCADE"), primary_key=True),
+    "user_movie_tag",
+    Base.metadata,
+    Column(
+        "user_movie_id",
+        ForeignKey("user_movie.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
     Column("tag_id", ForeignKey("tag.id", ondelete="CASCADE"), primary_key=True),
 )
+
 
 class Tag(Base):
     __tablename__ = "tag"
@@ -22,5 +30,6 @@ class Tag(Base):
     name: Mapped[str] = mapped_column(String(100))
 
     user: Mapped["User"] = relationship(back_populates="tags")
-    user_movies: Mapped[list["UserMovie"]] = relationship(secondary=user_movie_tag, back_populates="tags")
-
+    user_movies: Mapped[list["UserMovie"]] = relationship(
+        secondary=user_movie_tag, back_populates="tags"
+    )

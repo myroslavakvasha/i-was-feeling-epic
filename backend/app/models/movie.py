@@ -1,11 +1,14 @@
-from sqlalchemy import String, Text, BigInteger, JSON
 from datetime import date, datetime
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.core.database import Base
 from typing import TYPE_CHECKING
+
+from sqlalchemy import JSON, BigInteger, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.movie_subgenre import MovieSubgenre
+
 
 class Movie(Base):
     __tablename__ = "movie"
@@ -33,4 +36,6 @@ class Movie(Base):
     classified_at: Mapped[datetime | None]
     synced_at: Mapped[datetime | None]
 
-    subgenre_links: Mapped[list["MovieSubgenre"]] = relationship(back_populates="movie", cascade="all, delete-orphan")
+    subgenre_links: Mapped[list["MovieSubgenre"]] = relationship(
+        back_populates="movie", cascade="all, delete-orphan"
+    )

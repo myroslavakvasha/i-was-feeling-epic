@@ -12,7 +12,9 @@ HORROR_ID = 27
 
 def summarize(name: str, movies: list[Movie]) -> None:
     label_counts = Counter(len(m.subgenre_links) for m in movies)
-    slug_counts = Counter(link.subgenre.slug for m in movies for link in m.subgenre_links)
+    slug_counts = Counter(
+        link.subgenre.slug for m in movies for link in m.subgenre_links
+    )
 
     print(f"\n=== {name}: {len(movies)} labeled movies ===")
     print("Labels per movie:", {n: label_counts[n] for n in sorted(label_counts)})

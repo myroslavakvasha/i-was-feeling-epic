@@ -35,7 +35,9 @@ client = TmdbClient()
 try:
     for start, end in ERAS:
         print(f"=== Horror/Thriller/Mystery {start} to {end} ===")
-        sync.run(db, client, genres="27|53|9648", min_votes=50, date_from=start, date_to=end)
+        sync.run(
+            db, client, genres="27|53|9648", min_votes=50, date_from=start, date_to=end
+        )
     print("=== Drama, 500+ votes ===")
     sync.run(db, client, genres="18", min_votes=500)
 finally:

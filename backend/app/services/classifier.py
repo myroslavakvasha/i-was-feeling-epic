@@ -1,7 +1,7 @@
 # classifying movies into custom subgenres using ollama_client, run by scripts/run_classify.py
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 from sqlalchemy.orm import Session
@@ -9,7 +9,11 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.subgenres import SUBGENRE_SLUGS, subgenres_for_prompt
 from app.models.movie_subgenre import MovieSubgenre
-from app.repositories import movie_repository, movie_subgenre_repository, subgenre_repository
+from app.repositories import (
+    movie_repository,
+    movie_subgenre_repository,
+    subgenre_repository,
+)
 from app.services.ollama_client import OllamaClient
 
 MAX_LABELS = 3
@@ -27,6 +31,7 @@ Subgenres:
 {subgenres_for_prompt()}
 """
 
+
 def build_user_message(movie, use_keywords: bool = True) -> str:
     text = f"Title: {movie.title}\nOverview: {movie.overview}"
     if use_keywords and movie.keywords:
@@ -40,7 +45,7 @@ def ask_ollama(client: OllamaClient, movie, use_keywords: bool = True) -> list[s
         data = json.loads(raw)
     except json.JSONDecodeError:
         if not use_keywords:
-            raise   # already tried without keywords, let the loop skip it
+            raise  # already tried without keywords, let the loop skip it
         return ask_ollama(client, movie, use_keywords=False)
 
     slugs = data.get("subgenres", [])
@@ -49,6 +54,7 @@ def ask_ollama(client: OllamaClient, movie, use_keywords: bool = True) -> list[s
     if all(s in MODIFIER_SLUGS for s in valid):
         return []
     return valid
+
 
 def run(db: Session, client: OllamaClient, batch_size: int = 50) -> None:
     subgenres = subgenre_repository.get_slug_to_subgenre_map(db)
@@ -83,7 +89,7 @@ def run(db: Session, client: OllamaClient, batch_size: int = 50) -> None:
                 )
                 movie_subgenre_repository.add(db, link)
 
-            movie.classified_at = datetime.now(timezone.utc)
+            movie.classified_at = datetime.now(UTC)
             done += 1
             print(f"[{done}] {movie.title}: {slugs}")
 

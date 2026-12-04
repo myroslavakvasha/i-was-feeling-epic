@@ -1,7 +1,9 @@
-from pydantic import BaseModel
 from datetime import date
 
+from pydantic import BaseModel
+
 from app.schemas.subgenre import SubgenreResponse
+
 
 class MovieResponse(BaseModel):
     id: int
@@ -16,6 +18,6 @@ class MovieResponse(BaseModel):
 
 class MoviePage(BaseModel):
     items: list[MovieResponse]
-    page: int # current page
-    page_size: int # page size (can change in ui - 20, 50, 100)
-    total_pages: int 
+    page: int  # current page
+    page_size: int  # page size (can change in ui - 20, 50, 100)
+    total_pages: int

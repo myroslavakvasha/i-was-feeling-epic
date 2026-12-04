@@ -1,13 +1,16 @@
-from sqlalchemy import Text, ForeignKey, UniqueConstraint, CheckConstraint
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.core.database import Base
-from app.models.tag import user_movie_tag
 from typing import TYPE_CHECKING
 
+from sqlalchemy import CheckConstraint, ForeignKey, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+from app.models.tag import user_movie_tag
+
 if TYPE_CHECKING:
-    from app.models.user import User
     from app.models.movie import Movie
     from app.models.tag import Tag
+    from app.models.user import User
+
 
 class UserMovie(Base):
     __tablename__ = "user_movie"
@@ -26,4 +29,6 @@ class UserMovie(Base):
 
     user: Mapped["User"] = relationship(back_populates="user_movies")
     movie: Mapped["Movie"] = relationship()
-    tags: Mapped[list["Tag"]] = relationship(secondary=user_movie_tag, back_populates="user_movies")
+    tags: Mapped[list["Tag"]] = relationship(
+        secondary=user_movie_tag, back_populates="user_movies"
+    )

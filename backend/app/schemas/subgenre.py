@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
+
 class SubgenreResponse(BaseModel):
     slug: str
     name: str

@@ -1,4 +1,5 @@
 import time
+
 import httpx
 
 from app.core.config import settings
@@ -15,11 +16,11 @@ class TmdbClient:
     def _get(self, path: str, **params) -> dict:
         for attempt in range(5):
             resp = self._client.get(path, params=params)
-            if resp.status_code == 429:                       # rate limited
+            if resp.status_code == 429:  # rate limited
                 time.sleep(float(resp.headers.get("Retry-After", 2)))
                 continue
-            if resp.status_code >= 500:                       # TMDB hiccup
-                time.sleep(2 ** attempt)
+            if resp.status_code >= 500:  # TMDB hiccup
+                time.sleep(2**attempt)
                 continue
             resp.raise_for_status()
             return resp.json()

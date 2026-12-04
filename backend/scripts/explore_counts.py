@@ -2,6 +2,7 @@ from app.services.tmdb_client import TmdbClient
 
 client = TmdbClient()
 
+
 def count(label, genres, min_votes, date_from=None, date_to=None):
     filters = {"vote_count.gte": min_votes}
     if date_from:
@@ -10,6 +11,7 @@ def count(label, genres, min_votes, date_from=None, date_to=None):
         filters["primary_release_date.lte"] = date_to
     data = client.discover(1, with_genres=genres, **filters)
     print(f"{label}: {data['total_results']} results, {data['total_pages']} pages")
+
 
 eras = [
     ("up to 1979", None, "1979-12-31"),
