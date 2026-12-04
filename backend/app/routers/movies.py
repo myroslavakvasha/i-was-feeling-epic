@@ -10,8 +10,9 @@ router = APIRouter(prefix="/movies", tags=["movies"])
 
 @router.get("", response_model=MoviePage)
 def get_all(
+    subgenre: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    return movie_service.get_page(db, page, page_size)
+    return movie_service.get_page(db, subgenre, page, page_size)
